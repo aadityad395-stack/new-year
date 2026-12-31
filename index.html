@@ -1,0 +1,108 @@
+<script>
+    (function () {
+      const targetIstUtcMs = Date.UTC(2026, 11, 31, 18, 30, 0); // Jan 1, 2027 00:00 IST
+      const daysEl = document.getElementById("days");
+      const hoursEl = document.getElementById("hours");
+      const minsEl = document.getElementById("minutes");
+      const secsEl = document.getElementById("seconds");
+      const statusEl = document.getElementById("cdStatus");
+
+      function updateCountdown() {
+        try {
+          const diff = targetIstUtcMs - Date.now();
+          if (diff <= 0) {
+            daysEl.textContent = "00";
+            hoursEl.textContent = "00";
+            minsEl.textContent = "00";
+            secsEl.textContent = "00";
+            statusEl.textContent = "Happy New Year 2027, Buggu! 🎉🥂";
+            return;
+          }
+          const totalSec = Math.floor(diff / 1000);
+          daysEl.textContent = String(Math.floor(totalSec / 86400)).padStart(2, "0");
+          hoursEl.textContent = String(Math.floor((totalSec % 86400) / 3600)).padStart(2, "0");
+          minsEl.textContent = String(Math.floor((totalSec % 3600) / 60)).padStart(2, "0");
+          secsEl.textContent = String(totalSec % 60).padStart(2, "0");
+        } catch (_) {}
+      }
+      updateCountdown();
+      setInterval(updateCountdown, 1000);
+
+      const photos = ["5421.jpg", "5422.jpg", "5423.jpg"];
+      const galleryGrid = document.getElementById("galleryGrid");
+      const multiInput = document.getElementById("multiInput");
+      const lightbox = document.getElementById("lightbox");
+      const lightboxImg = document.getElementById("lightboxImg");
+
+      const tiles = photos.map((name) => {
+        const tile = document.createElement("div");
+        tile.className = "photo-tile";
+
+        const img = document.createElement("img");
+        img.src = name;
+        img.alt = name;
+
+        const fallback = document.createElement("div");
+        fallback.className = "fallback";
+        fallback.textContent = name + " (not in ZIP root)";
+        fallback.style.display = "none";
+
+        img.onerror = () => {
+          img.style.display = "none";
+          fallback.style.display = "block";
+        };
+
+        tile.addEventListener("click", () => {
+          if (img.style.display !== "none" && img.src) {
+            lightboxImg.src = img.src;
+            lightbox.classList.add("open");
+          } else {
+            multiInput.click();
+          }
+        });
+
+        tile.appendChild(img);
+        tile.appendChild(fallback);
+        galleryGrid.appendChild(tile);
+        return { img, fallback };
+      });
+
+      const pickBtn = document.getElementById("pickAllBtn");
+      if (pickBtn && multiInput) {
+        pickBtn.addEventListener("click", () => multiInput.click());
+        multiInput.addEventListener("change", (e) => {
+          const files = Array.from(e.target.files || []);
+          files.slice(0, tiles.length).forEach((file, idx) => {
+            const url = URL.createObjectURL(file);
+            tiles[idx].img.src = url;
+            tiles[idx].img.style.display = "block";
+            tiles[idx].fallback.style.display = "none";
+          });
+        });
+      }
+
+      if (lightbox) {
+        lightbox.addEventListener("click", () => lightbox.classList.remove("open"));
+      }
+
+      let heartCount = 0;
+      const emojis = ["💖", "❤️", "✨", "🫂", "🥂", "💘"];
+      const counterEl = document.getElementById("heartCounter");
+      const sendBtn = document.getElementById("sendHeartsBtn");
+      if (sendBtn) {
+        sendBtn.addEventListener("click", () => {
+          heartCount += 1;
+          if (counterEl) counterEl.textContent = "Hearts sent: " + heartCount;
+          for (let i = 0; i < 8; i++) {
+            const el = document.createElement("div");
+            el.className = "floating-heart";
+            el.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+            el.style.left = (10 + Math.random() * 80) + "vw";
+            el.style.animationDelay = (Math.random() * 0.25) + "s";
+            document.body.appendChild(el);
+            setTimeout(() => el.remove(), 2100);
+          }
+        });
+      }
+    })();
+  </script>
